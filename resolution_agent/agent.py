@@ -47,19 +47,26 @@ class AgentResult:
 
 
 def run_agent(user_message: str, model, max_iterations: int = MAX_ITERATIONS, verbose: bool = False,
-              *, optimised: bool = False, cache: TTLCache | None = None, max_workers: int = 4) -> AgentResult:
+              *, optimised: bool = False, cache: TTLCache | None = None, max_workers: int = 4,
+              history: list | None = None, ticket: str | None = None, on_tool=None) -> AgentResult:
     """Run the ReAct loop.
 
     optimised=False is the original baseline, unchanged. optimised=True uses the compact
     prompt and schemas, prunes tool results before the model sees them, runs independent
     tool calls from one turn concurrently, and (if a cache is given) serves read-only
     lookups from a TTL cache. Decisions are identical either way (see tests).
+
+    history: earlier messages of the same conversation (multi-turn); None starts fresh.
+    ticket:  escalation reference to use if the iteration ceiling is hit.
+    on_tool: optional callback(event, name, input, result) with event "start" or "end",
+             used to stream progress ("Looking up your order...") to a UI.
     """
     if optimised:
-        return _run_optimised(user_message, model, max_iterations, verbose, cache, max_workers)
+        return _run_optimised(user_message, model, max_iterations, verbose, cache, max_workers,
+                              history, ticket, on_tool)
 
     # 1. State initialisation: ordered history of user input, model turns and tool results.
-    messages = [{"role": "user", "content": user_message}]
+    messages = list(history or []) + [{"role": "user", "content": user_message}]
     tool_log = []
 
     for iteration in range(1, max_iterations + 1):
@@ -80,7 +87,11 @@ def run_agent(user_message: str, model, max_iterations: int = MAX_ITERATIONS, ve
         #    linked to the originating tool_use id.
         results = []
         for call in tool_uses:
+            if on_tool:
+                on_tool("start", call["name"], call.get("input"), None)
             outcome = dispatch(call["name"], call.get("input"))
+            if on_tool:
+                on_tool("end", call["name"], call.get("input"), outcome)
             tool_log.append((call["name"], call.get("input"), outcome))
             if verbose:
                 print(f"  [{iteration}] tool  : {call['name']}({json.dumps(call.get('input'))})")
@@ -94,24 +105,31 @@ def run_agent(user_message: str, model, max_iterations: int = MAX_ITERATIONS, ve
         messages.append({"role": "user", "content": results})
         # 5. Loop continues: the model observes the results and picks the next action.
 
-    return _escalate(user_message, max_iterations, tool_log, messages)
+    return _escalate(user_message, max_iterations, tool_log, messages, ticket)
 
 
-def _escalate(user_message, max_iterations, tool_log, messages) -> AgentResult:
+def _escalate(user_message, max_iterations, tool_log, messages, ticket=None) -> AgentResult:
     # Execution ceiling reached: halt safely and flag for a human.
-    ticket = f"ESC-{abs(hash(user_message)) % 100000:05d}"
+    ticket = ticket or f"ESC-{abs(hash(user_message)) % 100000:05d}"
     log.warning("Max iterations (%d) reached; escalating as %s", max_iterations, ticket)
     return AgentResult(ESCALATION_MESSAGE.format(ticket=ticket), max_iterations, True, tool_log, messages)
 
 
-def _run_optimised(user_message, model, max_iterations, verbose, cache, max_workers) -> AgentResult:
-    messages = [{"role": "user", "content": user_message}]
+def _run_optimised(user_message, model, max_iterations, verbose, cache, max_workers,
+                   history=None, ticket=None, on_tool=None) -> AgentResult:
+    messages = list(history or []) + [{"role": "user", "content": user_message}]
     tool_log = []
 
     def run_tool(call):
+        if on_tool:
+            on_tool("start", call["name"], call.get("input"), None)
         if cache is not None:
-            return cached_dispatch(cache, dispatch, call["name"], call.get("input"))
-        return dispatch(call["name"], call.get("input"))
+            outcome = cached_dispatch(cache, dispatch, call["name"], call.get("input"))
+        else:
+            outcome = dispatch(call["name"], call.get("input"))
+        if on_tool:
+            on_tool("end", call["name"], call.get("input"), outcome)
+        return outcome
 
     for iteration in range(1, max_iterations + 1):
         blocks = model.generate(COMPACT_SYSTEM_PROMPT, messages, COMPACT_TOOL_SCHEMAS)
@@ -147,7 +165,7 @@ def _run_optimised(user_message, model, max_iterations, verbose, cache, max_work
             })
         messages.append({"role": "user", "content": results})
 
-    return _escalate(user_message, max_iterations, tool_log, messages)
+    return _escalate(user_message, max_iterations, tool_log, messages, ticket)
 
 
 def run_batch(user_messages, model, *, optimised: bool = False, cache: TTLCache | None = None,
