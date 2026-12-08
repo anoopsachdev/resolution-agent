@@ -1,0 +1,27 @@
+{
+  "name": "resolution-agent-gateway",
+  "version": "0.2.0",
+  "private": true,
+  "description": "API gateway: routing, validation, rate limiting, session handling, SSE proxy",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "mocha",
+    "coverage": "c8 --check-coverage --lines 80 --functions 80 --branches 80 --statements 80 --reporter=text --reporter=lcov mocha"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5"
+  },
+  "devDependencies": {
+    "c8": "^10.1.3",
+    "chai": "^5.3.3",
+    "mocha": "^11.8.0",
+    "supertest": "^7.3.2"
+  }
+}
