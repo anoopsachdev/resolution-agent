@@ -49,7 +49,8 @@ Browser ──► gateway  /api/*   (public: validation, rate limiting, session 
     "order_id": "ORD-1002",
     "resolution": "refund",
     "refund_reference": "RFD-1E58C96D",
-    "escalation_ticket": null
+    "escalation_ticket": null,
+    "sources": []
   },
   "suggestedActions": [
     {"label": "That's all, thanks", "value": "That's all, thanks"},
@@ -67,6 +68,7 @@ Browser ──► gateway  /api/*   (public: validation, rate limiting, session 
 | `data.order_id` | string \| null | The order the conversation is about. |
 | `data.resolution` | `exchange` \| `refund` \| `none` | |
 | `data.refund_reference` | string \| null | `RFD-…` when refunded. |
+| `data.sources` | string[] | Receipt passages behind an answer (`"ORD-1003.pdf#page=1"`); empty otherwise. An addition to the original shape. |
 | `data.escalation_ticket` | string \| null | `ESC-…` when `status` is `failed`. An addition to the original shape, so the UI can show the reference without parsing text. |
 | `suggestedActions` | `{label, value}[]` | Buttons. Send `value` as the next `message`. |
 

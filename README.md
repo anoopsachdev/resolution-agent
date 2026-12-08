@@ -65,7 +65,7 @@ Measured by `python -m benchmarks.benchmark` with the offline model. Full tables
 
 | Metric | Result | How it was measured |
 |---|---|---|
-| Input tokens | about 36% fewer in total across the 5 scenarios (35–41% per scenario) | **Estimated** as characters ÷ 4, not a tokenizer count |
+| Input tokens | about 38% fewer in total across the 5 scenarios (38–43% per scenario) | **Estimated** as characters ÷ 4, not a tokenizer count |
 | Batch of 8 cases | 3.5× faster (4 workers) | Simulated delays of 50 ms per tool and 200 ms per model call |
 | One case with 3 independent lookups per turn | 1.3× faster | Same simulated delays; the model calls dominate |
 | Single case | no change (1.0×) | The calls depend on each other, so there's nothing to overlap |
@@ -77,6 +77,14 @@ With no simulated delay, the in-memory tools leave nothing to overlap, and threa
 ## Conversations and user journeys
 
 `resolution_agent/conversation.py` keeps a session's history across turns, so a customer can give the order ID in a later message. Each turn is classified as `awaiting`, `resolved` or `failed` (handed to a human with an `ESC-` reference). The journeys and the app state at each step are in [`docs/user-journeys.md`](docs/user-journeys.md), and the tests are in `tests/test_journeys.py`.
+
+## Receipt retrieval (RAG)
+
+`search_payment_receipt(order_id, query)` is a fifth whitelisted tool. It has a schema in `schemas.py`, an entry in `TOOL_REGISTRY`, and the same validation and error payloads as the other tools. It answers questions such as *"Is my watch still under warranty?"* from the order's receipt PDF.
+
+- `scripts/generate_receipts.py` produces sample receipts for ORD-1001 to ORD-1004 (`resolution_agent/receipts/`). The generator is deterministic, and a test checks the committed files match its output.
+- `resolution_agent/retrieval.py` extracts the text with `pypdf`, splits it into sections and indexes them with BM25. Everything runs locally: no embeddings API, no paid service. Results are restricted to the order's own receipt.
+- The tool returns up to 3 passages with their source (`ORD-1003.pdf#page=1`) and today's date, so the model can compare warranty dates. The API returns the sources in `data.sources`.
 
 ## Mock data
 

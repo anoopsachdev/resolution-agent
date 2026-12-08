@@ -99,6 +99,25 @@ Suggested action: *Talk to a human*.
 
 Variants covered by tests: a wrong ID, then no ID, then the right ID (`awaiting → awaiting → resolved`); and a second order in the same session, which starts a new case.
 
+## Journey 6: Warranty question answered from the receipt (RAG)
+
+| Step | Customer / agent | Tools | `status` | `resolution` |
+|---|---|---|---|---|
+| 1 | Customer: *"Is my watch from ORD-1003 still under warranty?"* | | | |
+| 2 | *Searching your receipt…* | `search_payment_receipt(order_id="ORD-1003", query=…)` → passages + `source` + `retrieved_on` | | |
+| 3 | Agent compares *"Warranty valid until: 2027-08-14"* with today's date | | | |
+| 4 | Agent: *"Yes. The receipt for order ORD-1003 shows the warranty is valid until 14 August 2027, so it is still covered. Covers charging faults, display defects and battery failure… (Source: ORD-1003.pdf, page 1.)"* | | `resolved` | `none` (`data.sources` = `["ORD-1003.pdf#page=1"]`) |
+
+No order, refund or email is changed: the tool is read-only. Variants covered by tests:
+
+- An expired warranty (ORD-1001: *"…ended on 2 October 2026"*).
+- A manufacturing ID question (ORD-1004).
+- A general receipt question (the returns policy).
+- No receipt on file (ORD-9999: asks the customer to verify the ID).
+- The question asked first and the order ID given in the next turn (`awaiting → resolved`).
+
+**Routing rule (offline model):** a message that mentions warranty, guarantee, manufacturing ID, serial number, expiry, receipt or invoice is treated as a receipt question, not a damage claim. A damage claim never calls the receipt tool (tested).
+
 ## Escalation
 
 | Trigger | Result |
