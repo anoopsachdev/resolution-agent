@@ -125,5 +125,7 @@ export function useChat(options: { fetchImpl?: typeof fetch; timeoutMs?: number 
     setError(null);
   }, [rememberSession]);
 
-  return { messages, progress, busy, error, actions, sessionId, send, retry, cancel, reset };
+  const dismissError = useCallback(() => setError(null), []);
+
+  return { messages, progress, busy, error, actions, sessionId, send, retry, cancel, reset, dismissError };
 }
