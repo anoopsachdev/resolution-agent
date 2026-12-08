@@ -16,7 +16,7 @@ verify it. If unresolved, say a human agent will take over."""
 COMPACT_TOOL_SCHEMAS = [
     {
         "name": "lookup_order",
-        "description": "Get an order: customer, email, item_id, item_name, exchange_eligible. Call first.",
+        "description": "Get an order: customer, email, item_id, item_name, exchange_eligible, final_sale. Call first.",
         "input_schema": {
             "type": "object",
             "properties": {"order_id": {"type": "string", "description": "e.g. ORD-1001"}},

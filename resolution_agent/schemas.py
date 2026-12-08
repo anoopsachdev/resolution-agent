@@ -11,7 +11,8 @@ TOOL_SCHEMAS = [
         "description": (
             "Look up a customer order in the order database. Returns the customer's name and "
             "email, the purchased item (item_id and name), amount paid, payment method, order "
-            "status, and whether the order is eligible for exchange (exchange_eligible). "
+            "status, whether the order is eligible for exchange (exchange_eligible) and, when "
+            "present, whether it was a final-sale purchase (final_sale). "
             "Call this first when a customer reports a problem with an order."
         ),
         "input_schema": {

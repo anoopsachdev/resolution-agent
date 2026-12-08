@@ -39,12 +39,26 @@ _SEED_ORDERS = {
         "order_status": "delivered",
         "exchange_eligible": False,  # outside the exchange window
     },
+    "ORD-1004": {
+        "order_id": "ORD-1004",
+        "customer_name": "Vikram Rao",
+        "customer_email": "vikram.rao@example.com",
+        "item_id": "SKU-SPEAKER-04",
+        "item_name": "Portable Bluetooth Speaker (clearance)",
+        "amount_paid": 1799.00,
+        "currency": "INR",
+        "payment_method": "RuPay card ending 3308",
+        "order_status": "delivered",
+        "exchange_eligible": False,  # final-sale items are never exchanged
+        "final_sale": True,          # policy: damaged final-sale items are refunded
+    },
 }
 
 _SEED_INVENTORY = {
     "SKU-HEADPHONES-01": {"warehouse": "Gurugram FC-2", "units_available": 14},
     "SKU-KETTLE-02": {"warehouse": "Gurugram FC-2", "units_available": 0},
     "SKU-WATCH-03": {"warehouse": "Bhiwandi FC-1", "units_available": 22},
+    "SKU-SPEAKER-04": {"warehouse": "Bhiwandi FC-1", "units_available": 9},
 }
 
 ORDERS: dict = {}

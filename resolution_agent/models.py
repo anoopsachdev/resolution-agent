@@ -48,14 +48,27 @@ class PolicyModel:
     ORDER_RE = re.compile(r"\bORD-\d+\b", re.IGNORECASE)
 
     def generate(self, system, messages, tools):
-        results = self._tool_results(messages)
+        # Multi-turn: the case is about the order ID in the most recent customer message that
+        # has one, and only tool results from that point on count. In a single-turn
+        # conversation that is messages[0] and every result, exactly as before.
+        texts = [i for i, m in enumerate(messages) if m["role"] == "user" and isinstance(m["content"], str)]
+        id_at = next((i for i in reversed(texts) if self.ORDER_RE.search(messages[i]["content"])), None)
+        results = self._tool_results(messages[id_at if id_at is not None else texts[-1]:])
         if results and results[-1]["result"].get("error_code") in ("INVALID_ARGUMENTS", "MALFORMED_ARGUMENTS", "UNAUTHORIZED_TOOL"):
             return _text("I ran into a problem processing this request, so I'm passing it to a human agent.")
 
-        match = self.ORDER_RE.search(messages[0]["content"])
-        if not match:
+        if id_at is None:
             return _text("I'm sorry about the problem with your item. Could you share your order ID (e.g. ORD-1234)?")
-        order_id = match.group(0).upper()
+        order_id = self.ORDER_RE.search(messages[id_at]["content"]).group(0).upper()
+
+        if id_at != texts[-1]:  # the newest customer message carries no new order ID
+            if self._latest(results, "send_notification") is not None:
+                return _text(f"Your case for order {order_id} is already resolved and the confirmation has been "
+                             "emailed to you. Is there anything else I can help with?")
+            lookup = self._latest(results, "lookup_order")
+            if lookup is not None and lookup["status"] == "error":
+                return _text("Could you share the correct order ID (e.g. ORD-1234)? You'll find it in your "
+                             "confirmation email.")
 
         lookup = self._latest(results, "lookup_order")
         if lookup is None:
@@ -76,7 +89,9 @@ class PolicyModel:
         refund = self._latest(results, "process_refund")
 
         if not exchangeable and refund is None:
-            why = "the order is not eligible for exchange" if not order["exchange_eligible"] else "the replacement is out of stock"
+            why = ("the item was a final-sale purchase" if order.get("final_sale")
+                   else "the order is not eligible for exchange" if not order["exchange_eligible"]
+                   else "the replacement is out of stock")
             return _tool_use("process_refund", {"order_id": order_id, "reason": f"Damaged item; {why}"},
                              f"Cannot exchange because {why}. Initiating a refund.")
 
@@ -94,7 +109,9 @@ class PolicyModel:
             return _text(f"Hi {first}, I'm sorry your {order['item_name']} arrived damaged. A replacement is in stock, "
                          f"so I've confirmed an exchange for order {order_id}. A confirmation has been sent to "
                          f"{order['customer_email']}.")
-        why = "your order isn't eligible for exchange" if not order["exchange_eligible"] else "the replacement is out of stock"
+        why = ("it was a final-sale purchase, which isn't eligible for exchange" if order.get("final_sale")
+               else "your order isn't eligible for exchange" if not order["exchange_eligible"]
+               else "the replacement is out of stock")
         return _text(f"Hi {first}, I'm sorry your {order['item_name']} arrived damaged. I couldn't arrange an exchange "
                      f"because {why}, so I've refunded {refund['currency']} {refund['amount_refunded']:,.2f} to your "
                      f"{refund['refunded_to']} (reference {refund['refund_reference']}). A confirmation has been sent "

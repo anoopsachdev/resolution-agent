@@ -9,7 +9,7 @@ _KEEP = {
     # payment_method, amount_paid and currency are dropped: the refund result
     # carries what the customer needs to be told.
     "lookup_order": {"order": ("order_id", "customer_name", "customer_email", "item_id",
-                               "item_name", "order_status", "exchange_eligible")},
+                               "item_name", "order_status", "exchange_eligible", "final_sale")},
     "check_inventory": ("units_available", "in_stock"),
     "process_refund": ("refund_reference", "amount_refunded", "currency", "refunded_to"),
     "send_notification": ("notification_id",),
