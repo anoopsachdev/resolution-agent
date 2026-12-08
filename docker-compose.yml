@@ -2,6 +2,15 @@
 # Open http://localhost:8080. Only the frontend (8080) and gateway (3000) are published;
 # the ai-service has no published port, so the browser cannot reach it directly.
 services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # sessions are short-lived; no persistence
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
   ai-service:
     build:
       context: .
@@ -10,8 +19,13 @@ services:
       MODEL_BACKEND: ${MODEL_BACKEND:-policy}          # "claude" to use the real model
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}        # only read when MODEL_BACKEND=claude
       SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-1800}
+      REDIS_URL: redis://redis:6379/0                  # falls back to in-memory if Redis is down
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     expose:
       - "8000"
+    depends_on:
+      redis:
+        condition: service_healthy
 
   gateway:
     build: ./gateway

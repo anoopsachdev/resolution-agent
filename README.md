@@ -38,14 +38,16 @@ ai-service/  FastAPI around the resolution_agent package (reused, not rewritten)
 docs/        user journeys, API contract, architecture
 ```
 
+Compose also starts Redis for sessions (30-minute TTL; the ai-service falls back to in-memory if Redis is down). Both services write JSON logs that share a request ID and expose `GET /metrics`. The gateway rate-limits chat requests. See [`docs/production.md`](docs/production.md) for what is done and what isn't.
+
 The browser only talks to the gateway; the ai-service has no public port. The server keeps each conversation's history by `session_id`. Everything runs offline with `PolicyModel` by default. To use Claude, set `MODEL_BACKEND=claude` and `ANTHROPIC_API_KEY` (see `.env.example`). See [`docs/architecture.md`](docs/architecture.md) and [`docs/api-contract.md`](docs/api-contract.md).
 
 ## Testing
 
 | Suite | Tools | Tests | Coverage (lines) |
 |---|---|---|---|
-| ai-service: agent package + FastAPI app | pytest, pytest-cov | 142 | 98% |
-| gateway | Mocha, Chai, Supertest, c8 | 35 | 98.9% (branches 89%) |
+| ai-service: agent package + FastAPI app | pytest, pytest-cov | 155 (+1 that runs only with a real Redis) | 99% |
+| gateway | Mocha, Chai, Supertest, c8 | 40 | 99.0% (branches 94%) |
 | frontend | Vitest, React Testing Library | 32 | 100% (branches 90.6%) |
 | end-to-end, across the real stack, offline model | Playwright (desktop and phone viewports) | 2 × 2 | n/a |
 
