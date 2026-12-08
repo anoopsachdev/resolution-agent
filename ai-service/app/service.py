@@ -1,6 +1,7 @@
 """Turns an HTTP request into a conversation turn and back into the JSON contract."""
 
 import asyncio
+import logging
 import uuid
 
 from resolution_agent.cache import TTLCache
@@ -9,6 +10,9 @@ from resolution_agent.conversation import Conversation, TurnResult
 from .contract import (
     ChatRequest, ChatResponse, ErrorCode, ResolutionData, SessionView, SuggestedAction, ToolUsed, Turn,
 )
+
+
+log = logging.getLogger("ai_service.turns")
 
 
 class ServiceError(Exception):
@@ -77,6 +81,10 @@ class AgentService:
             self.store.save(conv.session_id, conv.state())
         if self.metrics:
             self.metrics.record_turn(turn)
+        log.info("turn", extra={"session_id": turn.session_id, "status": turn.status,
+                                "resolution": turn.resolution, "iterations": turn.iterations,
+                                "tools": [f"{t['name']}:{t['status']}" for t in turn.tools_used],
+                                "escalation_ticket": turn.escalation_ticket})
         return to_response(turn)
 
     def session_view(self, session_id: str) -> SessionView:

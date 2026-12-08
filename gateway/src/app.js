@@ -45,7 +45,7 @@ export function createApp(options = {}) {
     const started = process.hrtime.bigint();
     res.on('finish', () => {
       const ms = Number(process.hrtime.bigint() - started) / 1e6;
-      metrics?.recordRequest(req.route?.path ?? req.path, res.statusCode, ms);
+      metrics?.recordRequest(req.route?.path ?? req.path, res.statusCode, ms, req.method);
       log.info({ msg: 'request', request_id: res.locals.requestId, method: req.method,
         path: req.path, status: res.statusCode, duration_ms: Math.round(ms * 10) / 10,
         session_id: res.locals.sessionId });

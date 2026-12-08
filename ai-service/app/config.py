@@ -17,6 +17,7 @@ class Settings:
     session_ttl_seconds: int = 1800        # 30 minutes
     turn_timeout_seconds: float = 30.0
     redis_url: str | None = None
+    log_level: str = "INFO"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -28,6 +29,7 @@ class Settings:
             session_ttl_seconds=int(os.environ.get("SESSION_TTL_SECONDS", 1800)),
             turn_timeout_seconds=float(os.environ.get("TURN_TIMEOUT_SECONDS", 30)),
             redis_url=os.environ.get("REDIS_URL") or None,
+            log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
         )
 
 
