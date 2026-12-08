@@ -30,6 +30,9 @@ What is **built and tested** in this repo, and what would come next. Nothing her
 
 These metrics are in-process and reset on restart. They're good enough to see what's happening locally and in tests, but they are not a monitoring system.
 
+### Refunds are idempotent
+`process_refund` refunds an order at most once: a repeat (a resent message, a new session, a retry after a failed turn, or concurrent requests) returns `ALREADY_REFUNDED` with the original reference. The check is atomic within one ai-service process; with several replicas and a real payment system, the same rule belongs in the payments database (a unique constraint on the order) or as an idempotency key sent to the payment provider.
+
 ### Also in place
 - `/health` on every service, used by Docker health checks; `depends_on` waits for healthy dependencies.
 - The ai-service has no published port. Containers run as non-root users.
@@ -38,7 +41,6 @@ These metrics are in-process and reset on restart. They're good enough to see wh
 - No secrets in the repo: `.env` is gitignored and `.env.example` holds placeholders. With no key, the offline model is used.
 
 ## Known gaps (would fix before real users)
-- **Refund idempotency:** a customer who resends a refund request with the order ID gets refunded again. A retry after a mid-turn model failure can do the same. Fix: an idempotency key per (order, reason) in `process_refund`, or refuse when `order_status` is already `refunded`.
 - **Per-session lock is per process:** two replicas could run turns for the same session at once. Fix: a short Redis lock (`SET NX PX`) around each turn.
 - **Rate limit counters are per gateway instance** (in memory). Fix: the Redis store for `express-rate-limit`.
 - **No authentication:** anyone with a session ID can continue that conversation. Fix: sign the session ID into an HttpOnly cookie, or put authentication in front of the gateway.

@@ -46,7 +46,7 @@ The browser only talks to the gateway; the ai-service has no public port. The se
 
 | Suite | Tools | Tests | Coverage (lines) |
 |---|---|---|---|
-| ai-service: agent package + FastAPI app | pytest, pytest-cov | 155 (+1 that runs only with a real Redis) | 99% |
+| ai-service: agent package + FastAPI app | pytest, pytest-cov | 166 (+1 that runs only with a real Redis) | 99% |
 | gateway | Mocha, Chai, Supertest, c8 | 40 | 99.0% (branches 94%) |
 | frontend | Vitest, React Testing Library | 32 | 100% (branches 90.6%) |
 | end-to-end, across the real stack, offline model | Playwright (desktop and phone viewports) | 2 × 2 | n/a |
@@ -85,11 +85,11 @@ Measured by `python -m benchmarks.benchmark` with the offline model. Full tables
 
 | Metric | Result | How it was measured |
 |---|---|---|
-| Input tokens | about 38% fewer in total across the 5 scenarios (38–43% per scenario) | **Estimated** as characters ÷ 4, not a tokenizer count |
-| Batch of 8 cases | 3.5× faster (4 workers) | Simulated delays of 50 ms per tool and 200 ms per model call |
+| Input tokens | about 39% fewer in total across the 5 scenarios (38–43% per scenario) | **Estimated** as characters ÷ 4, not a tokenizer count |
+| Batch of 8 cases | 3.7× faster (4 workers) | Simulated delays of 50 ms per tool and 200 ms per model call |
 | One case with 3 independent lookups per turn | 1.3× faster | Same simulated delays; the model calls dominate |
 | Single case | no change (1.0×) | The calls depend on each other, so there's nothing to overlap |
-| Cache hit rate, each scenario repeated 5 times | 44% overall: 80% exchange, 40% each refund, 0% unknown ID | A refund invalidates the order entry, and errors are never cached |
+| Cache hit rate, each scenario repeated 5 times | 64% overall: 80% exchange, 70% each refund, 0% unknown ID | A successful refund invalidates the order entry (repeats are refused, so only the first does); errors are never cached |
 | Decisions | identical to the baseline in all 5 scenarios | Same tools, arguments, outcome and reply |
 
 With no simulated delay, the in-memory tools leave nothing to overlap, and thread overhead makes the optimised path slightly slower. The benchmark reports this too.
@@ -105,6 +105,10 @@ With no simulated delay, the in-memory tools leave nothing to overlap, and threa
 - `scripts/generate_receipts.py` produces sample receipts for ORD-1001 to ORD-1004 (`resolution_agent/receipts/`). The generator is deterministic, and a test checks the committed files match its output.
 - `resolution_agent/retrieval.py` extracts the text with `pypdf`, splits it into sections and indexes them with BM25. Everything runs locally: no embeddings API, no paid service. Results are restricted to the order's own receipt.
 - The tool returns up to 3 passages with their source (`ORD-1003.pdf#page=1`) and today's date, so the model can compare warranty dates. The API returns the sources in `data.sources`.
+
+## Refunds are idempotent
+
+An order is refunded at most once. A repeated request, whether in the same session, a new session, a retry or concurrently, gets `ALREADY_REFUNDED` with the original reference, and the agent tells the customer the existing refund stands (`tests/test_refund_idempotency.py`).
 
 ## Mock data
 

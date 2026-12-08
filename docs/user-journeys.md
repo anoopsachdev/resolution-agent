@@ -128,6 +128,14 @@ No order, refund or email is changed: the tool is read-only. Variants covered by
 
 The `ESC-` reference is derived from the `session_id`, so it stays the same for the whole conversation and matches the logs.
 
-## Known gap
+## Repeat refund request (never refunded twice)
 
-If a customer sends the **same refund request again in a new message with the order ID**, the agent refunds again. `process_refund` has no idempotency check. This behaviour was already there in the original agent; it isn't fixed here because it would change the tool's behaviour. A follow-up message *without* an ID (*"thanks"*) does not trigger a second refund.
+`process_refund` refunds an order **at most once**. A repeat request returns `ALREADY_REFUNDED` with the original refund, and no money moves. The check-and-refund is atomic, so concurrent requests are covered too.
+
+| Step | Customer / agent | Tools | `status` | `resolution` |
+|---|---|---|---|---|
+| 1 | Customer (earlier turn or another session): *"The kettle from ORD-1002 arrived broken"* → refunded, `RFD-AB12CD34` | full refund flow | `resolved` | `refund` |
+| 2 | Customer sends it again: *"The kettle from ORD-1002 arrived broken"* | `lookup_order`, `check_inventory`, `process_refund` → `error: ALREADY_REFUNDED` | | |
+| 3 | Agent: *"Hi Rahul, order ORD-1002 has already been refunded: INR 2,499.00 to your UPI (reference RFD-AB12CD34). I haven't refunded it a second time…"* No second email is sent. | | `resolved` | `refund` (same `refund_reference`) |
+
+Covered by `tests/test_refund_idempotency.py`: the same session, a new session, a concurrent batch of duplicates (one refund), and a follow-up "thanks". Any other refund error (for example, a payment provider failure) hands the case to a human with an `ESC-` reference.

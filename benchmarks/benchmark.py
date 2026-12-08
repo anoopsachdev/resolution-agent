@@ -239,8 +239,9 @@ def main(argv=None):
         lines.append(f"| {name} | {h} | {m} | {100 * h / (h + m):.0f}% |" if h + m else f"| {name} | 0 | 0 | n/a |")
     lines += [f"| **All** | **{th}** | **{tm}** | **{100 * th / (th + tm):.0f}%** |", "",
               "Why it differs by scenario: an exchange only reads, so every repeat after the first is "
-              "served from cache. A refund invalidates the order entry, so the next repeat must look the "
-              "order up again. An unknown order ID is an error and is never cached.", ""]
+              "served from cache. The first refund invalidates the order entry, so the next repeat looks the "
+              "order up again; later repeats are refused as ALREADY_REFUNDED (no new refund, no invalidation) "
+              "and are served from cache. An unknown order ID is an error and is never cached.", ""]
 
     lines += [
         "## 4. Decision equality",

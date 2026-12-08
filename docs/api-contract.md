@@ -143,7 +143,7 @@ Errors found **before** the stream opens (invalid body, unknown session, rate li
 
 `request_id` matches the `X-Request-Id` response header and the server logs. The client may send its own `X-Request-Id`, and the gateway passes it through to the ai-service.
 
-**A caution on retries:** a retryable error can happen after some tools have already run (for example, the model fails after a refund was issued). The session state is only saved when a turn completes, so a retry re-runs the turn. With the offline model this cannot happen; with a real LLM it is a known gap (see `docs/production.md`).
+**Retries are safe for refunds:** a retryable error can happen after some tools have already run (for example, the model fails after a refund was issued). The session state is only saved when a turn completes, so a retry re-runs the turn. `process_refund` refunds an order at most once, so the retry reports the existing refund instead of issuing a second one.
 
 ## Sessions
 
