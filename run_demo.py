@@ -2,12 +2,14 @@
 
     python run_demo.py            # offline PolicyModel (no API key needed)
     python run_demo.py --claude   # real Claude model (needs ANTHROPIC_API_KEY, pip install anthropic)
+    python run_demo.py --optimised  # compact prompt, pruned results, parallel calls, TTL cache
 """
 
 import sys
 
 from resolution_agent import database as db
 from resolution_agent.agent import run_agent
+from resolution_agent.cache import TTLCache
 from resolution_agent.models import ClaudeModel, PolicyModel
 
 SCENARIOS = [
@@ -24,13 +26,17 @@ SCENARIOS = [
 
 def main():
     model = ClaudeModel() if "--claude" in sys.argv else PolicyModel()
-    print(f"Model back-end: {type(model).__name__}\n")
+    optimised = "--optimised" in sys.argv
+    cache = TTLCache() if optimised else None
+    print(f"Model back-end: {type(model).__name__}" + (" (optimised path)" if optimised else "") + "\n")
     for title, message in SCENARIOS:
         db.reset()
+        if cache:
+            cache.clear()
         print("=" * 78)
         print(f"SCENARIO: {title}")
         print(f"CUSTOMER: {message}\n")
-        result = run_agent(message, model, verbose=True)
+        result = run_agent(message, model, verbose=True, optimised=optimised, cache=cache)
         print(f"\nAGENT REPLY ({result.iterations} iterations, escalated={result.escalated}):")
         print(f"  {result.final_answer}")
         if db.OUTBOX:
