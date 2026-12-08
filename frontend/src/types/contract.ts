@@ -18,6 +18,7 @@ export interface ResolutionData {
   resolution: Resolution;
   refund_reference: string | null;
   escalation_ticket: string | null;
+  sources?: string[]; // receipt passages behind an answer, e.g. "ORD-1003.pdf#page=1"
 }
 
 export interface SuggestedAction {

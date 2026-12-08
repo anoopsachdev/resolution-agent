@@ -45,6 +45,7 @@ class ResolutionData(BaseModel):
     resolution: Resolution = Resolution.none
     refund_reference: str | None = None
     escalation_ticket: str | None = None
+    sources: list[str] = []   # receipt passages behind an answer, e.g. "ORD-1003.pdf#page=1"
 
 
 class SuggestedAction(BaseModel):

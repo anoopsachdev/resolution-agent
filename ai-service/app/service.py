@@ -30,7 +30,8 @@ def to_response(turn: TurnResult) -> ChatResponse:
         reply=turn.reply,
         toolsUsed=[ToolUsed(**t) for t in turn.tools_used],
         data=ResolutionData(order_id=turn.order_id, resolution=turn.resolution,
-                            refund_reference=turn.refund_reference, escalation_ticket=turn.escalation_ticket),
+                            refund_reference=turn.refund_reference, escalation_ticket=turn.escalation_ticket,
+                            sources=turn.sources),
         suggestedActions=[SuggestedAction(**a) for a in turn.suggested_actions],
     )
 

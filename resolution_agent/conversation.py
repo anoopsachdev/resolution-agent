@@ -47,6 +47,7 @@ class TurnResult:
     resolution: str = "none"         # exchange | refund | none
     refund_reference: str | None = None
     escalation_ticket: str | None = None
+    sources: list = field(default_factory=list)       # receipt passages used, e.g. "ORD-1003.pdf#page=1"
     suggested_actions: list = field(default_factory=list)  # [{"label": ..., "value": ...}]
     iterations: int = 0
 
@@ -111,6 +112,9 @@ class Conversation:
                 self.case.update(resolution="refund", refund_reference=r["refund_reference"])
             elif n == "send_notification" and r.get("status") == "success":
                 self.case.setdefault("resolution", "exchange")
+            elif n == "search_payment_receipt" and r.get("status") == "success":
+                self.case = {"order_id": r["order_id"], "answered": True,
+                             "sources": sorted({p["source"] for p in r["passages"]})}
         if not self.case.get("order_id"):
             m = ORDER_RE.search(text)
             if m:
@@ -120,7 +124,7 @@ class Conversation:
             return self._finish("failed", result.final_answer, tools_used, result.iterations, ticket=ticket)
         if calls and calls[-1][2].get("error_code") in GUARDRAIL_ERRORS and "resolution" not in self.case:
             return self._finish("failed", result.final_answer, tools_used, result.iterations, ticket=ticket)
-        if self.case.get("resolution"):
+        if self.case.get("resolution") or self.case.get("answered"):
             return self._finish("resolved", result.final_answer, tools_used, result.iterations)
         return self._finish("awaiting", result.final_answer, tools_used, result.iterations)
 
@@ -138,4 +142,5 @@ class Conversation:
             session_id=self.session_id, status=status, reply=reply, tools_used=tools_used,
             order_id=self.case.get("order_id"), resolution=self.case.get("resolution", "none"),
             refund_reference=self.case.get("refund_reference"), escalation_ticket=ticket,
+            sources=list(self.case.get("sources", [])),
             suggested_actions=actions, iterations=iterations)

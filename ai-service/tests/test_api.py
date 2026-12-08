@@ -262,3 +262,15 @@ def test_first_stream_of_a_fresh_app_delivers_every_status():
         with client.stream("POST", "/v1/chat/stream", json={"message": "ORD-1002 arrived broken"}) as r:
             names = [n for n, _ in parse_sse(r.read().decode())]
         assert names.count("status") == 4 and names[-1] == "final"
+
+
+def test_warranty_question_returns_sources(client, monkeypatch):
+    import datetime
+    from resolution_agent import retrieval
+    monkeypatch.setattr(retrieval, "today", lambda: datetime.date(2026, 12, 8))
+    with client.stream("POST", "/v1/chat/stream", json={"message": "Is my watch ORD-1003 still under warranty?"}) as r:
+        events = parse_sse(r.read().decode())
+    assert [d["message"] for n, d in events if n == "status"] == ["Searching your receipt…"]
+    final = events[-1][1]
+    assert final["status"] == "resolved" and final["data"]["sources"] == ["ORD-1003.pdf#page=1"]
+    assert final["data"]["resolution"] == "none" and "2027" in final["reply"]
