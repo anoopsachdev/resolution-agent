@@ -1,0 +1,35 @@
+# One command runs the whole stack:  docker compose up --build
+# Open http://localhost:8080. Only the frontend (8080) and gateway (3000) are published;
+# the ai-service has no published port, so the browser cannot reach it directly.
+services:
+  ai-service:
+    build:
+      context: .
+      dockerfile: ai-service/Dockerfile
+    environment:
+      MODEL_BACKEND: ${MODEL_BACKEND:-policy}          # "claude" to use the real model
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}        # only read when MODEL_BACKEND=claude
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-1800}
+    expose:
+      - "8000"
+
+  gateway:
+    build: ./gateway
+    environment:
+      PORT: 3000
+      AI_SERVICE_URL: http://ai-service:8000
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-20}
+      TRUST_PROXY: "1"
+    ports:
+      - "3000:3000"
+    depends_on:
+      ai-service:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:8080"
+    depends_on:
+      gateway:
+        condition: service_healthy
