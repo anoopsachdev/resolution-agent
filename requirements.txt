@@ -1,2 +1,3 @@
 anthropic>=0.40  # only needed for: python run_demo.py --claude
+pypdf>=4.0  # receipt retrieval (search_payment_receipt)
 pytest
