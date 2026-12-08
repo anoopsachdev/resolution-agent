@@ -274,3 +274,12 @@ def test_warranty_question_returns_sources(client, monkeypatch):
     final = events[-1][1]
     assert final["status"] == "resolved" and final["data"]["sources"] == ["ORD-1003.pdf#page=1"]
     assert final["data"]["resolution"] == "none" and "2027" in final["reply"]
+
+
+def test_duplicate_refund_over_http_returns_the_original_reference(client):
+    _, first = chat(client, "ORD-1002 kettle broken")
+    _, second = chat(client, "ORD-1002 kettle broken", first["session_id"])
+    assert second["status"] == "resolved"
+    assert second["data"]["refund_reference"] == first["data"]["refund_reference"]
+    assert second["toolsUsed"][-1] == {"name": "process_refund", "status": "error"}
+    assert len(db.REFUNDS) == 1
