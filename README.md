@@ -15,7 +15,7 @@ An autonomous, tool-using agent that resolves a customer's damaged-item complain
 ```bash
 pip install -r requirements.txt
 python run_demo.py           # the 4 acceptance scenarios, with the full reasoning trace
-python -m pytest -v          # acceptance, guardrail and optimisation tests
+python -m pytest -v          # agent tests: acceptance, guardrails, optimisation, journeys, retrieval
 python run_demo.py --optimised   # same scenarios on the optimised path
 python -m benchmarks.benchmark   # baseline vs optimised, writes benchmarks/results.md
 
@@ -39,6 +39,24 @@ docs/        user journeys, API contract, architecture
 ```
 
 The browser only talks to the gateway; the ai-service has no public port. The server keeps each conversation's history by `session_id`. Everything runs offline with `PolicyModel` by default. To use Claude, set `MODEL_BACKEND=claude` and `ANTHROPIC_API_KEY` (see `.env.example`). See [`docs/architecture.md`](docs/architecture.md) and [`docs/api-contract.md`](docs/api-contract.md).
+
+## Testing
+
+| Suite | Tools | Tests | Coverage (lines) |
+|---|---|---|---|
+| ai-service: agent package + FastAPI app | pytest, pytest-cov | 142 | 98% |
+| gateway | Mocha, Chai, Supertest, c8 | 35 | 98.9% (branches 89%) |
+| frontend | Vitest, React Testing Library | 32 | 100% (branches 90.6%) |
+| end-to-end, across the real stack, offline model | Playwright (desktop and phone viewports) | 2 × 2 | n/a |
+
+```bash
+PYTHONPATH=ai-service python -m pytest tests ai-service/tests --cov=resolution_agent --cov=ai-service/app
+(cd gateway && npm run coverage)
+(cd frontend && npm run coverage)
+(cd e2e && npm install && npx playwright install chromium && npm test)
+```
+
+`.github/workflows/ci.yml` runs all of these, plus `docker compose build`. Each unit suite fails below 80% coverage.
 
 ## Structure (mapped to the assignment steps)
 
