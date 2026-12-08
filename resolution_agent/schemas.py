@@ -81,4 +81,27 @@ TOOL_SCHEMAS = [
             "required": ["customer_email", "message"],
         },
     },
+    {
+        "name": "search_payment_receipt",
+        "description": (
+            "Search the customer's payment receipt (PDF) for details that are not in the order "
+            "record: manufacturing ID / serial number, warranty period and warranty expiry date, "
+            "warranty terms, and the returns policy printed on the receipt. Returns the best "
+            "matching passages with their source (file and page) and today's date "
+            "(retrieved_on) so warranty dates can be compared. Use it to answer receipt or "
+            "warranty questions; answer only from the passages and cite the source. Read-only: "
+            "it never changes an order."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "order_id": {"type": "string", "description": "The order whose receipt to search, e.g. 'ORD-1003'."},
+                "query": {
+                    "type": "string",
+                    "description": "What to look for, in plain words, e.g. 'warranty expiry date' or 'manufacturing ID'.",
+                },
+            },
+            "required": ["order_id", "query"],
+        },
+    },
 ]

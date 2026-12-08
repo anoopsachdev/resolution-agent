@@ -7,6 +7,7 @@ Four isolated, deterministic functions. Each returns structured data with a
 import uuid
 
 from . import database as db
+from . import retrieval
 
 
 def _error(code: str, message: str) -> dict:
@@ -63,3 +64,21 @@ def send_notification(customer_email: str, message: str) -> dict:
     notification_id = f"NTF-{uuid.uuid4().hex[:8].upper()}"
     db.OUTBOX.append({"notification_id": notification_id, "to": customer_email, "body": message})
     return {"status": "success", "notification_id": notification_id, "delivered_to": customer_email}
+
+
+def search_payment_receipt(order_id: str, query: str) -> dict:
+    """Receipt Retrieval Action: best passages from the order's receipt PDF, with their source."""
+    oid = order_id.strip().upper()
+    index = retrieval.get_index()
+    if not index.has_doc(oid):
+        return _error("RECEIPT_NOT_FOUND", f"No receipt on file for order '{order_id}'.")
+    hits = index.search(query, doc_id=oid, k=3)
+    if not hits:
+        return _error("NO_MATCHING_PASSAGE", f"Nothing in the receipt for {oid} matches '{query}'.")
+    return {
+        "status": "success",
+        "order_id": oid,
+        "retrieved_on": retrieval.today().isoformat(),
+        "passages": [{"section": c.section, "text": c.text, "source": c.source, "score": round(score, 3)}
+                     for score, c in hits],
+    }

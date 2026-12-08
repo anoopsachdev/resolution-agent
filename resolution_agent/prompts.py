@@ -11,7 +11,8 @@ COMPACT_SYSTEM_PROMPT = """You resolve damaged-item complaints for an online sto
 4. send_notification once to customer_email (include any refund reference).
 5. Reply with a short, polite summary: outcome, reference, next steps.
 Use only tool results. On a tool error, explain it; unknown order ID: ask the customer to
-verify it. If unresolved, say a human agent will take over."""
+verify it. If unresolved, say a human agent will take over.
+Warranty/manufacturing ID/receipt questions: search_payment_receipt; answer from passages, cite source."""
 
 COMPACT_TOOL_SCHEMAS = [
     {
@@ -55,6 +56,19 @@ COMPACT_TOOL_SCHEMAS = [
                 "message": {"type": "string", "description": "Plain-text body"},
             },
             "required": ["customer_email", "message"],
+        },
+    },
+    {
+        "name": "search_payment_receipt",
+        "description": ("Search the order's receipt PDF: manufacturing ID, warranty expiry/terms, returns "
+                        "policy. Returns passages + source + retrieved_on. Answer only from them; cite source."),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "order_id": {"type": "string", "description": "e.g. ORD-1003"},
+                "query": {"type": "string", "description": "e.g. warranty expiry date"},
+            },
+            "required": ["order_id", "query"],
         },
     },
 ]

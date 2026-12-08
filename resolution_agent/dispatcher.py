@@ -15,6 +15,7 @@ TOOL_REGISTRY = {
     "check_inventory": tools.check_inventory,
     "process_refund": tools.process_refund,
     "send_notification": tools.send_notification,
+    "search_payment_receipt": tools.search_payment_receipt,
 }
 
 _SCHEMAS = {s["name"]: s["input_schema"] for s in TOOL_SCHEMAS}

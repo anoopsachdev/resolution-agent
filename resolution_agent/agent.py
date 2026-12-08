@@ -29,7 +29,9 @@ When a customer reports a problem with an item, resolve it end to end using your
    and what to expect next.
 Rules: decide only from tool results, never invent order data. If a tool returns an error,
 explain it plainly; for an unknown order ID, ask the customer to verify it. If you cannot
-resolve the case, say it is being passed to a human agent."""
+resolve the case, say it is being passed to a human agent.
+For questions about warranty, manufacturing ID or other receipt details (not a damage claim),
+use search_payment_receipt and answer only from the returned passages, citing the source."""
 
 ESCALATION_MESSAGE = (
     "I wasn't able to fully resolve this automatically, so I've passed your case to a human "

@@ -13,6 +13,7 @@ _KEEP = {
     "check_inventory": ("units_available", "in_stock"),
     "process_refund": ("refund_reference", "amount_refunded", "currency", "refunded_to"),
     "send_notification": ("notification_id",),
+    "search_payment_receipt": ("order_id", "retrieved_on", "passages"),
 }
 
 
