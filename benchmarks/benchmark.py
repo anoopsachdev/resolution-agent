@@ -34,6 +34,7 @@ SCENARIOS = {
     "refund, no stock (ORD-1002)": "The kettle I got in order ORD-1002 has a broken glass jug. Please sort this out.",
     "refund, ineligible (ORD-1003)": "My smartwatch from ORD-1003 stopped charging and the strap is torn.",
     "invalid ID (ORD-9999)": "My order ORD-9999 arrived damaged, what can you do?",
+    "refund, final sale (ORD-1004)": "The clearance speaker from ORD-1004 arrived with a dead battery.",
 }
 
 _REF = re.compile(r"\b(RFD|NTF)-[0-9A-F]{8}\b")

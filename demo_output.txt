@@ -12,7 +12,7 @@ CUSTOMER: Hi, my headphones from order ORD-1001 arrived with a cracked headband.
            -> {"status": "success", "item_id": "SKU-HEADPHONES-01", "warehouse": "Gurugram FC-2", "units_available": 14, "in_stock": true}
   [3] model: Sending the confirmation email.
   [3] tool  : send_notification({"customer_email": "aisha.khan@example.com", "message": "Hi Aisha, your exchange for order ORD-1001 (Wireless Noise-Cancelling Headphones) is confirmed. A replacement unit will be shipped to you."})
-           -> {"status": "success", "notification_id": "NTF-20DAA60F", "delivered_to": "aisha.khan@example.com"}
+           -> {"status": "success", "notification_id": "NTF-A6FDC788", "delivered_to": "aisha.khan@example.com"}
   [4] model: Hi Aisha, I'm sorry your Wireless Noise-Cancelling Headphones arrived damaged. A replacement is in stock, so I've confirmed an exchange for order ORD-1001. A confirmation has been sent to aisha.khan@example.com.
 
 AGENT REPLY (4 iterations, escalated=False):
@@ -32,16 +32,16 @@ CUSTOMER: The kettle I got in order ORD-1002 has a broken glass jug. Please sort
            -> {"status": "success", "item_id": "SKU-KETTLE-02", "warehouse": "Gurugram FC-2", "units_available": 0, "in_stock": false}
   [3] model: Cannot exchange because the replacement is out of stock. Initiating a refund.
   [3] tool  : process_refund({"order_id": "ORD-1002", "reason": "Damaged item; the replacement is out of stock"})
-           -> {"status": "success", "refund_reference": "RFD-893B33DD", "order_id": "ORD-1002", "amount_refunded": 2499.0, "currency": "INR", "refunded_to": "UPI", "reason": "Damaged item; the replacement is out of stock"}
+           -> {"status": "success", "refund_reference": "RFD-3051E5BA", "order_id": "ORD-1002", "amount_refunded": 2499.0, "currency": "INR", "refunded_to": "UPI", "reason": "Damaged item; the replacement is out of stock"}
   [4] model: Sending the confirmation email.
-  [4] tool  : send_notification({"customer_email": "rahul.mehta@example.com", "message": "Hi Rahul, we've refunded INR 2,499.00 for order ORD-1002 to your UPI. Refund reference: RFD-893B33DD."})
-           -> {"status": "success", "notification_id": "NTF-52246F26", "delivered_to": "rahul.mehta@example.com"}
-  [5] model: Hi Rahul, I'm sorry your Electric Glass Kettle 1.7L arrived damaged. I couldn't arrange an exchange because the replacement is out of stock, so I've refunded INR 2,499.00 to your UPI (reference RFD-893B33DD). A confirmation has been sent to rahul.mehta@example.com.
+  [4] tool  : send_notification({"customer_email": "rahul.mehta@example.com", "message": "Hi Rahul, we've refunded INR 2,499.00 for order ORD-1002 to your UPI. Refund reference: RFD-3051E5BA."})
+           -> {"status": "success", "notification_id": "NTF-C18E48D4", "delivered_to": "rahul.mehta@example.com"}
+  [5] model: Hi Rahul, I'm sorry your Electric Glass Kettle 1.7L arrived damaged. I couldn't arrange an exchange because the replacement is out of stock, so I've refunded INR 2,499.00 to your UPI (reference RFD-3051E5BA). A confirmation has been sent to rahul.mehta@example.com.
 
 AGENT REPLY (5 iterations, escalated=False):
-  Hi Rahul, I'm sorry your Electric Glass Kettle 1.7L arrived damaged. I couldn't arrange an exchange because the replacement is out of stock, so I've refunded INR 2,499.00 to your UPI (reference RFD-893B33DD). A confirmation has been sent to rahul.mehta@example.com.
+  Hi Rahul, I'm sorry your Electric Glass Kettle 1.7L arrived damaged. I couldn't arrange an exchange because the replacement is out of stock, so I've refunded INR 2,499.00 to your UPI (reference RFD-3051E5BA). A confirmation has been sent to rahul.mehta@example.com.
 
-EMAIL SENT to rahul.mehta@example.com: Hi Rahul, we've refunded INR 2,499.00 for order ORD-1002 to your UPI. Refund reference: RFD-893B33DD.
+EMAIL SENT to rahul.mehta@example.com: Hi Rahul, we've refunded INR 2,499.00 for order ORD-1002 to your UPI. Refund reference: RFD-3051E5BA.
 
 ==============================================================================
 SCENARIO: Refund: order outside the exchange window
@@ -55,16 +55,16 @@ CUSTOMER: My smartwatch from ORD-1003 stopped charging and the strap is torn.
            -> {"status": "success", "item_id": "SKU-WATCH-03", "warehouse": "Bhiwandi FC-1", "units_available": 22, "in_stock": true}
   [3] model: Cannot exchange because the order is not eligible for exchange. Initiating a refund.
   [3] tool  : process_refund({"order_id": "ORD-1003", "reason": "Damaged item; the order is not eligible for exchange"})
-           -> {"status": "success", "refund_reference": "RFD-0A253A8B", "order_id": "ORD-1003", "amount_refunded": 4999.0, "currency": "INR", "refunded_to": "Mastercard ending 9021", "reason": "Damaged item; the order is not eligible for exchange"}
+           -> {"status": "success", "refund_reference": "RFD-28CDD66F", "order_id": "ORD-1003", "amount_refunded": 4999.0, "currency": "INR", "refunded_to": "Mastercard ending 9021", "reason": "Damaged item; the order is not eligible for exchange"}
   [4] model: Sending the confirmation email.
-  [4] tool  : send_notification({"customer_email": "priya.nair@example.com", "message": "Hi Priya, we've refunded INR 4,999.00 for order ORD-1003 to your Mastercard ending 9021. Refund reference: RFD-0A253A8B."})
-           -> {"status": "success", "notification_id": "NTF-4A49E73B", "delivered_to": "priya.nair@example.com"}
-  [5] model: Hi Priya, I'm sorry your Fitness Smartwatch arrived damaged. I couldn't arrange an exchange because your order isn't eligible for exchange, so I've refunded INR 4,999.00 to your Mastercard ending 9021 (reference RFD-0A253A8B). A confirmation has been sent to priya.nair@example.com.
+  [4] tool  : send_notification({"customer_email": "priya.nair@example.com", "message": "Hi Priya, we've refunded INR 4,999.00 for order ORD-1003 to your Mastercard ending 9021. Refund reference: RFD-28CDD66F."})
+           -> {"status": "success", "notification_id": "NTF-7893DE97", "delivered_to": "priya.nair@example.com"}
+  [5] model: Hi Priya, I'm sorry your Fitness Smartwatch arrived damaged. I couldn't arrange an exchange because your order isn't eligible for exchange, so I've refunded INR 4,999.00 to your Mastercard ending 9021 (reference RFD-28CDD66F). A confirmation has been sent to priya.nair@example.com.
 
 AGENT REPLY (5 iterations, escalated=False):
-  Hi Priya, I'm sorry your Fitness Smartwatch arrived damaged. I couldn't arrange an exchange because your order isn't eligible for exchange, so I've refunded INR 4,999.00 to your Mastercard ending 9021 (reference RFD-0A253A8B). A confirmation has been sent to priya.nair@example.com.
+  Hi Priya, I'm sorry your Fitness Smartwatch arrived damaged. I couldn't arrange an exchange because your order isn't eligible for exchange, so I've refunded INR 4,999.00 to your Mastercard ending 9021 (reference RFD-28CDD66F). A confirmation has been sent to priya.nair@example.com.
 
-EMAIL SENT to priya.nair@example.com: Hi Priya, we've refunded INR 4,999.00 for order ORD-1003 to your Mastercard ending 9021. Refund reference: RFD-0A253A8B.
+EMAIL SENT to priya.nair@example.com: Hi Priya, we've refunded INR 4,999.00 for order ORD-1003 to your Mastercard ending 9021. Refund reference: RFD-28CDD66F.
 
 ==============================================================================
 SCENARIO: Resilience: invalid order ID
@@ -77,4 +77,27 @@ CUSTOMER: My order ORD-9999 arrived damaged, what can you do?
 
 AGENT REPLY (2 iterations, escalated=False):
   I'm sorry, but I couldn't find an order with the ID ORD-9999. Could you please verify the order ID from your confirmation email and send it again?
+
+==============================================================================
+SCENARIO: Refund: final-sale item (policy: final sale is refunded, never exchanged)
+CUSTOMER: The clearance speaker from ORD-1004 arrived with a dead battery.
+
+  [1] model: The customer reports an issue with ORD-1004. Looking up the order first.
+  [1] tool  : lookup_order({"order_id": "ORD-1004"})
+           -> {"status": "success", "order": {"order_id": "ORD-1004", "customer_name": "Vikram Rao", "customer_email": "vikram.rao@example.com", "item_id": "SKU-SPEAKER-04", "item_name": "Portable Bluetooth Speaker (clearance)", "amount_paid": 1799.0, "currency": "INR", "payment_method": "RuPay card ending 3308", "order_status": "delivered", "exchange_eligible": false, "final_sale": true}}
+  [2] model: Order found (Portable Bluetooth Speaker (clearance)). Checking whether a replacement is in stock.
+  [2] tool  : check_inventory({"item_id": "SKU-SPEAKER-04"})
+           -> {"status": "success", "item_id": "SKU-SPEAKER-04", "warehouse": "Bhiwandi FC-1", "units_available": 9, "in_stock": true}
+  [3] model: Cannot exchange because the item was a final-sale purchase. Initiating a refund.
+  [3] tool  : process_refund({"order_id": "ORD-1004", "reason": "Damaged item; the item was a final-sale purchase"})
+           -> {"status": "success", "refund_reference": "RFD-2A8E3D81", "order_id": "ORD-1004", "amount_refunded": 1799.0, "currency": "INR", "refunded_to": "RuPay card ending 3308", "reason": "Damaged item; the item was a final-sale purchase"}
+  [4] model: Sending the confirmation email.
+  [4] tool  : send_notification({"customer_email": "vikram.rao@example.com", "message": "Hi Vikram, we've refunded INR 1,799.00 for order ORD-1004 to your RuPay card ending 3308. Refund reference: RFD-2A8E3D81."})
+           -> {"status": "success", "notification_id": "NTF-93483C9E", "delivered_to": "vikram.rao@example.com"}
+  [5] model: Hi Vikram, I'm sorry your Portable Bluetooth Speaker (clearance) arrived damaged. I couldn't arrange an exchange because it was a final-sale purchase, which isn't eligible for exchange, so I've refunded INR 1,799.00 to your RuPay card ending 3308 (reference RFD-2A8E3D81). A confirmation has been sent to vikram.rao@example.com.
+
+AGENT REPLY (5 iterations, escalated=False):
+  Hi Vikram, I'm sorry your Portable Bluetooth Speaker (clearance) arrived damaged. I couldn't arrange an exchange because it was a final-sale purchase, which isn't eligible for exchange, so I've refunded INR 1,799.00 to your RuPay card ending 3308 (reference RFD-2A8E3D81). A confirmation has been sent to vikram.rao@example.com.
+
+EMAIL SENT to vikram.rao@example.com: Hi Vikram, we've refunded INR 1,799.00 for order ORD-1004 to your RuPay card ending 3308. Refund reference: RFD-2A8E3D81.
 

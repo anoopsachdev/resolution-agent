@@ -1,4 +1,4 @@
-"""Run the four acceptance scenarios and print the full reasoning trace.
+"""Run the acceptance scenarios (plus the final-sale case) and print the full reasoning trace.
 
     python run_demo.py            # offline PolicyModel (no API key needed)
     python run_demo.py --claude   # real Claude model (needs ANTHROPIC_API_KEY, pip install anthropic)
@@ -21,6 +21,8 @@ SCENARIOS = [
      "My smartwatch from ORD-1003 stopped charging and the strap is torn."),
     ("Resilience: invalid order ID",
      "My order ORD-9999 arrived damaged, what can you do?"),
+    ("Refund: final-sale item (policy: final sale is refunded, never exchanged)",
+     "The clearance speaker from ORD-1004 arrived with a dead battery."),
 ]
 
 

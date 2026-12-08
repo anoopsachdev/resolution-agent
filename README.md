@@ -50,14 +50,18 @@ Measured by `python -m benchmarks.benchmark` with the offline model. Full tables
 
 | Metric | Result | How it was measured |
 |---|---|---|
-| Input tokens | about 36% fewer in total across the 4 scenarios (35–40% per scenario) | **Estimated** as characters ÷ 4, not a tokenizer count |
-| Batch of 8 cases | 3.2× faster (4 workers) | Simulated delays of 50 ms per tool and 200 ms per model call |
+| Input tokens | about 36% fewer in total across the 5 scenarios (35–41% per scenario) | **Estimated** as characters ÷ 4, not a tokenizer count |
+| Batch of 8 cases | 3.5× faster (4 workers) | Simulated delays of 50 ms per tool and 200 ms per model call |
 | One case with 3 independent lookups per turn | 1.3× faster | Same simulated delays; the model calls dominate |
 | Single case | no change (1.0×) | The calls depend on each other, so there's nothing to overlap |
-| Cache hit rate, each scenario repeated 5 times | 46% overall: 80% exchange, 40% refunds, 0% unknown ID | A refund invalidates the order entry, and errors are never cached |
-| Decisions | identical to the baseline in all 4 scenarios | Same tools, arguments, outcome and reply |
+| Cache hit rate, each scenario repeated 5 times | 44% overall: 80% exchange, 40% each refund, 0% unknown ID | A refund invalidates the order entry, and errors are never cached |
+| Decisions | identical to the baseline in all 5 scenarios | Same tools, arguments, outcome and reply |
 
 With no simulated delay, the in-memory tools leave nothing to overlap, and thread overhead makes the optimised path slightly slower. The benchmark reports this too.
+
+## Conversations and user journeys
+
+`resolution_agent/conversation.py` keeps a session's history across turns, so a customer can give the order ID in a later message. Each turn is classified as `awaiting`, `resolved` or `failed` (handed to a human with an `ESC-` reference). The journeys and the app state at each step are in [`docs/user-journeys.md`](docs/user-journeys.md), and the tests are in `tests/test_journeys.py`.
 
 ## Mock data
 
@@ -66,6 +70,7 @@ With no simulated delay, the in-memory tools leave nothing to overlap, and threa
 | ORD-1001 | Headphones | Yes | 14 | Exchange confirmed |
 | ORD-1002 | Kettle | Yes | 0 | Refund |
 | ORD-1003 | Smartwatch | No | 22 | Refund (ineligible) |
+| ORD-1004 | Speaker (final sale) | No | 9 | Refund (final sale: never exchanged, refunded when damaged) |
 | ORD-9999 | n/a | n/a | n/a | "Order not found, please verify" |
 
 ## Acceptance criteria
