@@ -51,7 +51,8 @@ TOOL_SCHEMAS = [
             "when the item cannot be exchanged: the replacement is unavailable (units_available "
             "is 0) or the order is not eligible for exchange. Do NOT use it when a replacement "
             "is in stock and the order is eligible. Returns a refund transaction reference and "
-            "the refunded amount."
+            "the refunded amount. An order is refunded at most once: a repeat request returns "
+            "ALREADY_REFUNDED with the original reference, which you should give the customer."
         ),
         "input_schema": {
             "type": "object",

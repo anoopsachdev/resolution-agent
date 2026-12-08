@@ -36,7 +36,8 @@ COMPACT_TOOL_SCHEMAS = [
     {
         "name": "process_refund",
         "description": ("Refund to the original payment method. ONLY if not exchangeable "
-                        "(units_available 0 or not exchange_eligible)."),
+                        "(units_available 0 or not exchange_eligible). Once per order: a repeat returns "
+                        "ALREADY_REFUNDED with the original reference."),
         "input_schema": {
             "type": "object",
             "properties": {

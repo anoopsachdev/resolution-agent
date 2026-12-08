@@ -4,10 +4,14 @@ Four isolated, deterministic functions. Each returns structured data with a
 "status" field ("success" or "error") instead of unstructured prose.
 """
 
+import threading
 import uuid
 
 from . import database as db
 from . import retrieval
+
+
+_REFUND_LOCK = threading.Lock()  # check-and-refund is atomic, even for concurrent requests
 
 
 def _error(code: str, message: str) -> dict:
@@ -40,20 +44,35 @@ def check_inventory(item_id: str) -> dict:
 
 
 def process_refund(order_id: str, reason: str) -> dict:
-    """Refund Processing Action: issues a refund reference and records the refunded amount."""
+    """Refund Processing Action: issues a refund reference and records the refunded amount.
+
+    Idempotent per order: an order is refunded at most once. A repeat request returns
+    ALREADY_REFUNDED with the original refund, and no money moves.
+    """
     order = db.ORDERS.get(order_id.strip().upper())
     if order is None:
         return _error("ORDER_NOT_FOUND", f"No order with ID '{order_id}' exists.")
-    record = {
-        "refund_reference": f"RFD-{uuid.uuid4().hex[:8].upper()}",
-        "order_id": order["order_id"],
-        "amount_refunded": order["amount_paid"],
-        "currency": order["currency"],
-        "refunded_to": order["payment_method"],
-        "reason": reason,
-    }
-    db.REFUNDS.append(record)
-    order["order_status"] = "refunded"
+    with _REFUND_LOCK:
+        existing = next((r for r in db.REFUNDS if r["order_id"] == order["order_id"]), None)
+        if existing is not None:
+            error = _error(
+                "ALREADY_REFUNDED",
+                f"Order {order['order_id']} was already refunded (reference {existing['refund_reference']}). "
+                "Do not refund it again; give the customer the existing reference.",
+            )
+            error["existing_refund"] = {k: existing[k] for k in
+                                        ("refund_reference", "amount_refunded", "currency", "refunded_to")}
+            return error
+        record = {
+            "refund_reference": f"RFD-{uuid.uuid4().hex[:8].upper()}",
+            "order_id": order["order_id"],
+            "amount_refunded": order["amount_paid"],
+            "currency": order["currency"],
+            "refunded_to": order["payment_method"],
+            "reason": reason,
+        }
+        db.REFUNDS.append(record)
+        order["order_status"] = "refunded"
     return {"status": "success", **record}
 
 

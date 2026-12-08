@@ -68,7 +68,9 @@ class PolicyModel:
         order_id = self.ORDER_RE.search(messages[id_at]["content"]).group(0).upper()
 
         if id_at != texts[-1]:  # the newest customer message carries no new order ID
-            if self._latest(results, "send_notification") is not None:
+            prior_refund = self._latest(results, "process_refund")
+            if self._latest(results, "send_notification") is not None or (
+                    prior_refund is not None and prior_refund.get("error_code") == "ALREADY_REFUNDED"):
                 return _text(f"Your case for order {order_id} is already resolved and the confirmation has been "
                              "emailed to you. Is there anything else I can help with?")
             if self._latest(results, "search_payment_receipt") is not None:
@@ -106,6 +108,15 @@ class PolicyModel:
                    else "the replacement is out of stock")
             return _tool_use("process_refund", {"order_id": order_id, "reason": f"Damaged item; {why}"},
                              f"Cannot exchange because {why}. Initiating a refund.")
+
+        if refund is not None and refund["status"] == "error":
+            if refund.get("error_code") == "ALREADY_REFUNDED":
+                prev = refund["existing_refund"]
+                return _text(f"Hi {first}, order {order_id} has already been refunded: {prev['currency']} "
+                             f"{prev['amount_refunded']:,.2f} to your {prev['refunded_to']} (reference "
+                             f"{prev['refund_reference']}). I haven't refunded it a second time. Refunds usually "
+                             "take 5-7 working days to appear.")
+            return _text("I couldn't complete the refund, so I'm passing your case to a human agent.")
 
         if self._latest(results, "send_notification") is None:
             if exchangeable:

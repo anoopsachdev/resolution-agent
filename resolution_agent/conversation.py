@@ -110,6 +110,9 @@ class Conversation:
                 self.case = {"order_id": r["order"]["order_id"]}
             elif n == "process_refund" and r.get("status") == "success":
                 self.case.update(resolution="refund", refund_reference=r["refund_reference"])
+            elif n == "process_refund" and r.get("error_code") == "ALREADY_REFUNDED":
+                # The earlier refund stands; report it rather than issuing a new one.
+                self.case.update(resolution="refund", refund_reference=r["existing_refund"]["refund_reference"])
             elif n == "send_notification" and r.get("status") == "success":
                 self.case.setdefault("resolution", "exchange")
             elif n == "search_payment_receipt" and r.get("status") == "success":
@@ -122,7 +125,10 @@ class Conversation:
 
         if result.escalated:
             return self._finish("failed", result.final_answer, tools_used, result.iterations, ticket=ticket)
-        if calls and calls[-1][2].get("error_code") in GUARDRAIL_ERRORS and "resolution" not in self.case:
+        refund_failed = any(n == "process_refund" and r.get("status") == "error"
+                            and r.get("error_code") != "ALREADY_REFUNDED" for n, _, r in calls)
+        if refund_failed or (calls and calls[-1][2].get("error_code") in GUARDRAIL_ERRORS
+                             and "resolution" not in self.case):
             return self._finish("failed", result.final_answer, tools_used, result.iterations, ticket=ticket)
         if self.case.get("resolution") or self.case.get("answered"):
             return self._finish("resolved", result.final_answer, tools_used, result.iterations)
