@@ -25,6 +25,21 @@ python run_demo.py --claude
 
 Without an API key, the demo uses `PolicyModel`, a deterministic offline stand-in for the LLM. It decides only from the conversation history, never from the database, so the tool loop, dispatcher and guardrails run exactly as they would with a real model.
 
+## Full-stack app
+
+```bash
+docker compose up --build    # http://localhost:8080 (frontend) and :3000 (gateway API)
+```
+
+```
+frontend/    React (Vite + TypeScript) chat UI, served by nginx, which forwards /api to the gateway
+gateway/     Node/Express API gateway: validation, rate limiting, request IDs, SSE proxy
+ai-service/  FastAPI around the resolution_agent package (reused, not rewritten)
+docs/        user journeys, API contract, architecture
+```
+
+The browser only talks to the gateway; the ai-service has no public port. The server keeps each conversation's history by `session_id`. Everything runs offline with `PolicyModel` by default. To use Claude, set `MODEL_BACKEND=claude` and `ANTHROPIC_API_KEY` (see `.env.example`). See [`docs/architecture.md`](docs/architecture.md) and [`docs/api-contract.md`](docs/api-contract.md).
+
 ## Structure (mapped to the assignment steps)
 
 | Step | File | Implementation |
