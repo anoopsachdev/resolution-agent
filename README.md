@@ -38,6 +38,12 @@ ai-service/  FastAPI around the resolution_agent package (reused, not rewritten)
 docs/        user journeys, API contract, architecture
 ```
 
+Screenshots of the UI on the offline `PolicyModel` (no API key):
+
+| Start screen | Refund across two turns, then a repeat request refused (desktop) | The same on a phone |
+|---|---|---|
+| <img src="docs/screenshots/start.png" alt="Start screen with example prompts" width="300"> | <img src="docs/screenshots/refund-desktop.png" alt="Customer gives the order ID in a second turn, gets a refund, and a repeat request returns the original reference" width="300"> | <img src="docs/screenshots/refund-phone.png" alt="Repeat refund request refused on a phone layout" width="180"> |
+
 Compose also starts Redis for sessions (30-minute TTL; the ai-service falls back to in-memory if Redis is down). Both services write JSON logs that share a request ID and expose `GET /metrics`. The gateway rate-limits chat requests. See [`docs/production.md`](docs/production.md) for what is done and what isn't.
 
 The browser only talks to the gateway; the ai-service has no public port. The server keeps each conversation's history by `session_id`. Everything runs offline with `PolicyModel` by default. To use Claude, set `MODEL_BACKEND=claude` and `ANTHROPIC_API_KEY` (see `.env.example`). See [`docs/architecture.md`](docs/architecture.md) and [`docs/api-contract.md`](docs/api-contract.md).
